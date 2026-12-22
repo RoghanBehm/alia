@@ -60,9 +60,9 @@ let lex_other = function
   | ')' :: xs ->
       (RPAREN, xs)
   | c :: _ ->
-      failwith ("Unexpected character: " ^ String.make 1 c)
+      raise (LexError ("Unexpected character: " ^ String.make 1 c))
   | [] ->
-      failwith "Unexpected EOF"
+      raise (LexError "Unexpected EOF")
 
 let lex_token = function
   | [] ->
@@ -76,9 +76,9 @@ let lex_token = function
 
 let rec lex = function
   | [] ->
-      []
-  | ' ' :: xs ->
+      [EOF]
+  | (' ' | '\t' | '\n' | '\r') :: xs ->
       lex xs
-  | x :: xs ->
-      let token, rest = lex_token (x :: xs) in
+  | _ :: _ as input ->
+      let token, rest = lex_token input in
       token :: lex rest

@@ -4,10 +4,13 @@ type token =
   | PLUS
   | MINUS
   | STAR
+  | SLASH
   | LESS
   | LPAREN
   | RPAREN
   | TYPE
+  | BANG
+  | EQUALS
   | EOF
 
 module Keywords : sig
