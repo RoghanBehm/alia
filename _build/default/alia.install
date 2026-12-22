@@ -6,3 +6,6 @@ lib: [
 bin: [
   "_build/install/default/bin/alia"
 ]
+doc: [
+  "_build/install/default/doc/alia/README.md"
+]

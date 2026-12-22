@@ -1,4 +1,4 @@
 (lang dune 3.25)
 (name alia)
-(sections (lib .) (bin ../../bin))
-(files (lib (META dune-package opam)) (bin (alia)))
+(sections (lib .) (bin ../../bin) (doc ../../doc/alia))
+(files (lib (META dune-package opam)) (bin (alia)) (doc (README.md)))
