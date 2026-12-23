@@ -53,8 +53,14 @@ let lex_other = function
       (PLUS, xs)
   | '-' :: xs ->
       (MINUS, xs)
+  | '<' :: '=' :: xs ->
+      (LTE, xs)
   | '<' :: xs ->
-      (LESS, xs)
+      (LT, xs)
+  | '>' :: '=' :: xs ->
+      (GTE, xs)
+  | '>' :: xs ->
+      (GT, xs)
   | '(' :: xs ->
       (LPAREN, xs)
   | ')' :: xs ->

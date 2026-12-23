@@ -1,1 +1,1 @@
-lib/token.ml: Map String
+lib/token.ml: Map Printf String

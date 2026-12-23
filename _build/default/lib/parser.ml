@@ -2,7 +2,7 @@ open Token
 
 exception ParseError of string
 
-type binop = Add | Sub | Div | Mul
+type binop = Add | Sub | Div | Mul | Gt | Gte | Lt | Lte
 
 type uop = Not | Neg
 
@@ -64,6 +64,34 @@ and parse_add xs =
         (acc, r)
   in
   repeat l rest
+
+and parse_relop xs =
+  let l, rest = parse_add xs in
+  match rest with
+  | LT :: r ->
+      let right, r' = parse_add r in
+      (EBinOp (Lt, l, right), r')
+  | LTE :: r ->
+      let right, r' = parse_add r in
+      (EBinOp (Lte, l, right), r')
+  | GT :: r ->
+      let right, r' = parse_add r in
+      (EBinOp (Gt, l, right), r')
+  | GTE :: r ->
+      let right, r' = parse_add r in
+      (EBinOp (Gte, l, right), r')
+  | _ ->
+      (l, rest)
+
+and parse_ident = function
+  | IDENT name :: r -> name, r
+  | t :: r -> raise (ParseError "Expected ident, got " ^ string_of_token t)
+
+and parse_var_decl = function
+  | LET :: r ->
+    let vname, r' =
+
+  
 
 and parse_expr xs = parse_add xs
 

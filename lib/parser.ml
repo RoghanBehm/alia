@@ -2,13 +2,14 @@ open Token
 
 exception ParseError of string
 
-type binop = Add | Sub | Div | Mul
+type binop = Add | Sub | Div | Mul | Gt | Gte | Lt | Lte
 
 type uop = Not | Neg
 
 type expr =
   | EInt of int
   | EVar of string
+  | ELet of string * expr
   | EBinOp of binop * expr * expr
   | EUOp of uop * expr
 
@@ -65,7 +66,45 @@ and parse_add xs =
   in
   repeat l rest
 
-and parse_expr xs = parse_add xs
+and parse_relop xs =
+  let l, rest = parse_add xs in
+  match rest with
+  | LT :: r ->
+      let right, r' = parse_add r in
+      (EBinOp (Lt, l, right), r')
+  | LTE :: r ->
+      let right, r' = parse_add r in
+      (EBinOp (Lte, l, right), r')
+  | GT :: r ->
+      let right, r' = parse_add r in
+      (EBinOp (Gt, l, right), r')
+  | GTE :: r ->
+      let right, r' = parse_add r in
+      (EBinOp (Gte, l, right), r')
+  | _ ->
+      (l, rest)
+
+and parse_ident = function
+  | IDENT name :: r ->
+      (name, r)
+  | t :: _ ->
+      raise (ParseError ("Expected ident, got " ^ string_of_token t))
+  | _ ->
+      raise (ParseError "idk")
+
+and parse_var_decl = function
+  | LET :: r -> (
+      let vname, r' = parse_ident r in
+      match r' with
+      | EQUALS :: r'' ->
+          let rhs, r''' = parse_expr r'' in
+          (ELet (vname, rhs), r''')
+      | _ ->
+          raise (ParseError "Expected '='") )
+  | xs ->
+      parse_relop xs
+
+and parse_expr xs = parse_var_decl xs
 
 let parse tokens =
   match parse_expr tokens with
