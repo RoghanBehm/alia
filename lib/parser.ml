@@ -9,9 +9,24 @@ type uop = Not | Neg
 type expr =
   | EInt of int
   | EVar of string
-  | ELet of string * expr
+  | ELet of string * expr * expr
+  | EFun of func * expr
   | EBinOp of binop * expr * expr
   | EUOp of uop * expr
+  | EIf of {cond: expr; then_: expr; else_: expr}
+  | EUnit
+
+and func = {name: string; (*params: string list;*) body: expr}
+
+let expect tok = function
+  | t :: xs when t = tok ->
+      xs
+  | t :: _ ->
+      raise
+        (ParseError
+           ("Expected " ^ string_of_token tok ^ ", got " ^ string_of_token t) )
+  | [] ->
+      raise (ParseError ("Expected " ^ string_of_token tok ^ ", got EOF"))
 
 let rec parse_atom = function
   | INT i :: xs ->
@@ -25,6 +40,11 @@ let rec parse_atom = function
           (e, rest')
       | _ ->
           raise (ParseError "Expected ')'") )
+  | FUN :: r ->
+      let name, r = parse_ident r in
+      let body, r = parse_expr r in
+      let rest, r = parse_expr r in
+      (EFun ({name; body}, rest), r)
   | _ ->
       raise (ParseError "Expected expression")
 
@@ -84,6 +104,17 @@ and parse_relop xs =
   | _ ->
       (l, rest)
 
+and parse_if = function
+  | IF :: r ->
+      let cond, r = parse_expr r in
+      let r = expect THEN r in
+      let then_, r = parse_expr r in
+      let r = expect ELSE r in
+      let else_, r = parse_expr r in
+      (EIf {cond; then_; else_}, r)
+  | _ ->
+      raise (ParseError "Expected 'if'")
+
 and parse_ident = function
   | IDENT name :: r ->
       (name, r)
@@ -92,19 +123,17 @@ and parse_ident = function
   | _ ->
       raise (ParseError "idk")
 
-and parse_var_decl = function
-  | LET :: r -> (
-      let vname, r' = parse_ident r in
-      match r' with
-      | EQUALS :: r'' ->
-          let rhs, r''' = parse_expr r'' in
-          (ELet (vname, rhs), r''')
-      | _ ->
-          raise (ParseError "Expected '='") )
-  | xs ->
+and parse_expr xs =
+  match xs with
+  | LET :: r ->
+      let name, r = parse_ident r in
+      let r = expect EQUALS r in
+      let rhs, r = parse_expr r in
+      let r = expect IN r in
+      let body, r = parse_expr r in
+      (ELet (name, rhs, body), r)
+  | _ ->
       parse_relop xs
-
-and parse_expr xs = parse_var_decl xs
 
 let parse tokens =
   match parse_expr tokens with

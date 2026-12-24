@@ -12,10 +12,16 @@ type token =
   | TYPE
   | BANG
   | EQUALS
+  | FUN
+  | IN
+  | IF
+  | THEN
+  | ELSE
   | LT
   | LTE
   | GT
   | GTE
+  | END
   | EOF
 
 let string_of_token = function
@@ -45,6 +51,16 @@ let string_of_token = function
       "BANG"
   | EQUALS ->
       "EQUALS"
+  | FUN ->
+      "FUN"
+  | IN ->
+      "IN"
+  | IF ->
+      "IF"
+  | THEN ->
+      "THEN"
+  | ELSE ->
+      "ELSE"
   | LT ->
       "LT"
   | LTE ->
@@ -53,6 +69,8 @@ let string_of_token = function
       "GT"
   | GTE ->
       "GTE"
+  | END ->
+      "END"
   | EOF ->
       "EOF"
 
@@ -63,7 +81,11 @@ end = struct
 
   let kw_map =
     StringMap.of_list
-      [("type", TYPE); ("true", BOOL true); ("false", BOOL false); ("let", LET)]
+      [ ("type", TYPE)
+      ; ("true", BOOL true)
+      ; ("false", BOOL false)
+      ; ("let", LET)
+      ; ("fun", FUN) ]
 
   let of_ident s =
     match StringMap.find_opt s kw_map with
