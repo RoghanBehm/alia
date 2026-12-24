@@ -1,14 +1,5 @@
 open Token
 
-open struct
-  module StringMap = Map.Make (String)
-
-  let kw_map = StringMap.of_list [("type", TYPE)]
-end
-
-let of_ident s =
-  match StringMap.find_opt s kw_map with Some token -> token | None -> IDENT s
-
 let implode chars = String.of_seq (List.to_seq chars)
 
 exception LexError of string
@@ -33,12 +24,7 @@ let is_alpha_num x = is_alpha x || is_num x
 
 let lex_ident xs =
   let id, r = span is_alpha_num xs in
-  let s = implode id in
-  match StringMap.find_opt s kw_map with
-  | Some token ->
-      (token, r)
-  | None ->
-      (IDENT s, r)
+  (Keywords.of_ident (implode id), r)
 
 let lex_num xs =
   let num, r = span is_num xs in
@@ -65,6 +51,8 @@ let lex_other = function
       (LPAREN, xs)
   | ')' :: xs ->
       (RPAREN, xs)
+  | '=' :: xs ->
+      (EQUALS, xs)
   | c :: _ ->
       raise (LexError ("Unexpected character: " ^ String.make 1 c))
   | [] ->

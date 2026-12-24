@@ -85,7 +85,8 @@ end = struct
       ; ("true", BOOL true)
       ; ("false", BOOL false)
       ; ("let", LET)
-      ; ("fun", FUN) ]
+      ; ("fun", FUN)
+      ; ("in", IN) ]
 
   let of_ident s =
     match StringMap.find_opt s kw_map with
