@@ -12,5 +12,8 @@ module Main = Alia__Main
 (** @canonical Alia.Parser *)
 module Parser = Alia__Parser
 
+(** @canonical Alia.Resolver *)
+module Resolver = Alia__Resolver
+
 (** @canonical Alia.Token *)
 module Token = Alia__Token

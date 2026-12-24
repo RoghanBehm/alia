@@ -18,6 +18,50 @@ type expr =
 
 and func = {name: string; (*params: string list;*) body: expr}
 
+let string_of_binop = function
+  | Add ->
+      "+"
+  | Sub ->
+      "-"
+  | Mul ->
+      "*"
+  | Div ->
+      "/"
+  | Gt ->
+      ">"
+  | Gte ->
+      ">="
+  | Lt ->
+      "<"
+  | Lte ->
+      "<="
+
+let string_of_uop = function Not -> "not " | Neg -> "-"
+
+let rec string_of_expr = function
+  | EInt x ->
+      string_of_int x
+  | EVar x ->
+      x
+  | EUnit ->
+      "()"
+  | ELet (n, e, body) ->
+      Printf.sprintf "(let %s = %s in %s)" n (string_of_expr e)
+        (string_of_expr body)
+  | EFun (f, r) ->
+      Printf.sprintf "(%s %s)" (string_of_func f) (string_of_expr r)
+  | EBinOp (op, l, r) ->
+      Printf.sprintf "(%s %s %s)" (string_of_expr l) (string_of_binop op)
+        (string_of_expr r)
+  | EUOp (op, e) ->
+      Printf.sprintf "(%s%s)" (string_of_uop op) (string_of_expr e)
+  | EIf {cond; then_; else_} ->
+      Printf.sprintf "(if %s then %s else %s)" (string_of_expr cond)
+        (string_of_expr then_) (string_of_expr else_)
+
+and string_of_func {name; body} =
+  Printf.sprintf "fun %s %s end" name (string_of_expr body)
+
 let expect tok = function
   | t :: xs when t = tok ->
       xs
@@ -43,6 +87,7 @@ let rec parse_atom = function
   | FUN :: r ->
       let name, r = parse_ident r in
       let body, r = parse_expr r in
+      let r = expect END r in
       let rest, r = parse_expr r in
       (EFun ({name; body}, rest), r)
   | _ ->
