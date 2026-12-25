@@ -24,12 +24,14 @@ let rec resolve env e =
       let e1' = resolve env e1 in
       let n' = fresh n in
       ELet (n', e1', resolve (Env.add n n' env) e2)
-  | EFun ({name; body}, e) ->
+  | EFun ({name; params; body}, e) ->
       let name' = fresh name in
+      let params' = List.map fresh params in
       let env' = Env.add name name' env in
-      let body' = resolve env' body in
+      let env'' = List.fold_right2 Env.add params params' env' in
+      let body' = resolve env'' body in
       let e' = resolve env' e in
-      EFun ({name= name'; body= body'}, e')
+      EFun ({name= name'; params= params'; body= body'}, e')
   | EBinOp (op, e1, e2) ->
       EBinOp (op, resolve env e1, resolve env e2)
   | EUOp (op, e) ->

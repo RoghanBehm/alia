@@ -17,3 +17,6 @@ module Resolver = Alia__Resolver
 
 (** @canonical Alia.Token *)
 module Token = Alia__Token
+
+(** @canonical Alia.Typecheck *)
+module Typecheck = Alia__Typecheck

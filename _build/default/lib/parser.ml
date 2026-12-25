@@ -16,7 +16,7 @@ type expr =
   | EIf of {cond: expr; then_: expr; else_: expr}
   | EUnit
 
-and func = {name: string; (*params: string list;*) body: expr}
+and func = {name: string; params: string list; body: expr}
 
 let string_of_binop = function
   | Add ->
@@ -77,19 +77,28 @@ let rec parse_atom = function
       (EInt i, xs)
   | IDENT s :: xs ->
       (EVar s, xs)
-  | LPAREN :: xs -> (
-      let e, rest = parse_expr xs in
-      match rest with
-      | RPAREN :: rest' ->
-          (e, rest')
-      | _ ->
-          raise (ParseError "Expected ')'") )
+  | LPAREN :: RPAREN :: xs ->
+      (EUnit, xs)
+  | LPAREN :: xs ->
+      let e, r = parse_expr xs in
+      let r = expect RPAREN r in
+      (e, r)
   | FUN :: r ->
       let name, r = parse_ident r in
+      let rec parse_params = function
+        | IDENT x :: r ->
+            let xs, r = parse_params r in
+            (x :: xs, r)
+        | EQUALS :: r ->
+            ([], r)
+        | _ ->
+            raise (ParseError "Expected parameter or '='")
+      in
+      let params, r = parse_params r in
       let body, r = parse_expr r in
       let r = expect END r in
       let rest, r = parse_expr r in
-      (EFun ({name; body}, rest), r)
+      (EFun ({name; params; body}, rest), r)
   | _ ->
       raise (ParseError "Expected expression")
 
