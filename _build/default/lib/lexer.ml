@@ -39,6 +39,8 @@ let lex_other = function
       (PLUS, xs)
   | '-' :: xs ->
       (MINUS, xs)
+  | '!' :: xs ->
+      (BANG, xs)
   | '<' :: '=' :: xs ->
       (LTE, xs)
   | '<' :: xs ->

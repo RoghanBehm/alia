@@ -61,7 +61,7 @@ let rec instantiate sub (Forall (ids, t)) =
   let rec go t =
     match find sub t with
     | TVar id -> (
-      match Sub.find_opt id fresh_ts with Some t' -> t | None -> TVar id )
+      match Sub.find_opt id fresh_ts with Some t' -> t' | None -> TVar id )
     | TCon (n, args) ->
         TCon (n, List.map go args)
   in
