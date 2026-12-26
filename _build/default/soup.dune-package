@@ -1,0 +1,4 @@
+(lang dune 3.25)
+(name soup)
+(sections (lib .) (bin ../../bin) (doc ../../doc/soup))
+(files (lib (META dune-package opam)) (bin (soup)) (doc (README.md)))

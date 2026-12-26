@@ -1,0 +1,11 @@
+lib: [
+  "_build/install/default/lib/soup/META"
+  "_build/install/default/lib/soup/dune-package"
+  "_build/install/default/lib/soup/opam"
+]
+bin: [
+  "_build/install/default/bin/soup"
+]
+doc: [
+  "_build/install/default/doc/soup/README.md"
+]

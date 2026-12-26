@@ -1,5 +1,5 @@
 Clflags.include_dirs :=
-  [ "/Users/roghanbehm/repo/alia/_build/default/lib/.alia.objs/byte"
+  [ "/Users/roghanbehm/repo/soup/_build/default/lib/.soup.objs/byte"
   ; "/Users/roghanbehm/.opam/5.5.2/lib/zed"
   ; "/Users/roghanbehm/.opam/5.5.2/lib/xdg"
   ; "/Users/roghanbehm/.opam/5.5.2/lib/uutf"

@@ -1,4 +1,4 @@
 (executable
- (public_name alia)
+ (public_name soup)
  (name main)
- (libraries alia))
+ (libraries soup))
