@@ -8,9 +8,11 @@ type uop = Not | Neg
 
 type expr =
   | EInt of int
+  | EBool of bool
   | EVar of string
   | ELet of string * expr * expr
   | EFun of func * expr
+  | EApp of expr * expr
   | EBinOp of binop * expr * expr
   | EUOp of uop * expr
   | EIf of {cond: expr; then_: expr; else_: expr}
@@ -41,6 +43,8 @@ let string_of_uop = function Not -> "not " | Neg -> "-"
 let rec string_of_expr = function
   | EInt x ->
       string_of_int x
+  | EBool b ->
+      string_of_bool b
   | EVar x ->
       x
   | EUnit ->
@@ -58,9 +62,13 @@ let rec string_of_expr = function
   | EIf {cond; then_; else_} ->
       Printf.sprintf "(if %s then %s else %s)" (string_of_expr cond)
         (string_of_expr then_) (string_of_expr else_)
+  | EApp (f, arg) ->
+      Printf.sprintf "(%s %s)" (string_of_expr f) (string_of_expr arg)
 
-and string_of_func {name; body} =
-  Printf.sprintf "fun %s %s end" name (string_of_expr body)
+and string_of_func {name; params; body} =
+  Printf.sprintf "fun %s = %s end"
+    (String.concat " " (name :: params))
+    (string_of_expr body)
 
 let expect tok = function
   | t :: xs when t = tok ->
@@ -75,6 +83,8 @@ let expect tok = function
 let rec parse_atom = function
   | INT i :: xs ->
       (EInt i, xs)
+  | BOOL b :: xs ->
+      (EBool b, xs)
   | IDENT s :: xs ->
       (EVar s, xs)
   | LPAREN :: RPAREN :: xs ->
@@ -102,6 +112,17 @@ let rec parse_atom = function
   | _ ->
       raise (ParseError "Expected expression")
 
+and parse_app r =
+  let f, r = parse_atom r in
+  let rec loop f = function
+    | (INT _ | BOOL _ | IDENT _ | LPAREN) :: _ as r ->
+        let arg, r = parse_atom r in
+        loop (EApp (f, arg)) r
+    | r ->
+        (f, r)
+  in
+  loop f r
+
 and parse_unary = function
   | BANG :: xs ->
       let e, rest = parse_unary xs in
@@ -110,7 +131,7 @@ and parse_unary = function
       let e, rest = parse_unary xs in
       (EUOp (Neg, e), rest)
   | xs ->
-      parse_atom xs
+      parse_app xs
 
 and parse_mul xs =
   let l, rest = parse_unary xs in
@@ -186,6 +207,8 @@ and parse_expr xs =
       let r = expect IN r in
       let body, r = parse_expr r in
       (ELet (name, rhs, body), r)
+  | IF :: _ ->
+      parse_if xs
   | _ ->
       parse_relop xs
 

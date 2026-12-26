@@ -52,6 +52,8 @@ let rec unify sub t1 t2 =
 let infer sub env = function
   | EInt x ->
       (sub, int_t)
+  | EBool b ->
+      (sub, bool_t)
   | EVar v ->
       (*match Env.find_opt v env with
     | Some (Forall (_, m)) -> (sub, instantiate m)
@@ -61,6 +63,8 @@ let infer sub env = function
   | ELet _ ->
       failwith "todo"
   | EFun _ ->
+      failwith "todo"
+  | EApp _ ->
       failwith "todo"
   | EBinOp _ ->
       failwith "todo"

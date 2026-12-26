@@ -12,7 +12,7 @@ let fresh x =
 
 let rec resolve env e =
   match e with
-  | EInt _ ->
+  | EInt _ | EBool _ ->
       e
   | EVar v -> (
     match Env.find_opt v env with
@@ -32,6 +32,8 @@ let rec resolve env e =
       let body' = resolve env'' body in
       let e' = resolve env' e in
       EFun ({name= name'; params= params'; body= body'}, e')
+  | EApp (f, arg) ->
+      EApp (resolve env f, resolve env arg)
   | EBinOp (op, e1, e2) ->
       EBinOp (op, resolve env e1, resolve env e2)
   | EUOp (op, e) ->
