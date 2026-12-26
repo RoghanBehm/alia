@@ -53,6 +53,8 @@ let string_of_token = function
       "EQUALS"
   | FUN ->
       "FUN"
+  | END ->
+      "END"
   | IN ->
       "IN"
   | IF ->
@@ -69,8 +71,6 @@ let string_of_token = function
       "GT"
   | GTE ->
       "GTE"
-  | END ->
-      "END"
   | EOF ->
       "EOF"
 
@@ -86,7 +86,11 @@ end = struct
       ; ("false", BOOL false)
       ; ("let", LET)
       ; ("fun", FUN)
-      ; ("in", IN) ]
+      ; ("end", END)
+      ; ("in", IN)
+      ; ("if", IF)
+      ; ("then", THEN)
+      ; ("else", ELSE) ]
 
   let of_ident s =
     match StringMap.find_opt s kw_map with

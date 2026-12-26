@@ -1,5 +1,8 @@
 open Parser
 
+(* This file is not used, it was just a sanity check that I'm holding onto
+   for now in case of a fresh crisis of the mind *)
+
 exception RuntimeError of string
 
 module StringMap = Map.Make (String)
